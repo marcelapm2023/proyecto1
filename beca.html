@@ -1,0 +1,2063 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Registro de Deméritos - Control de Acceso</title>
+  <style>
+    /* ===== RESET Y BASE ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #e0e7f0 0%, #f0f4f8 100%);
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* ===== PANTALLA DE LOGIN ===== */
+    #loginScreen {
+      background: white;
+      border-radius: 24px;
+      padding: 48px 36px 40px;
+      max-width: 400px;
+      margin: 0 auto;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.10);
+      text-align: center;
+    }
+
+    #loginScreen .logo { font-size: 2.8rem; margin-bottom: 8px; }
+    #loginScreen h1 {
+      color: #1e293b;
+      font-size: 1.7rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    #loginScreen .subtitle {
+      color: #64748b;
+      font-size: 0.9rem;
+      margin-bottom: 28px;
+    }
+    #loginScreen .form-group {
+      margin-bottom: 20px;
+      text-align: left;
+      position: relative;
+    }
+    #loginScreen label {
+      display: block;
+      font-weight: 500;
+      font-size: 0.8rem;
+      color: #334155;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    #loginScreen input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      transition: 0.2s;
+      background: #fafcff;
+      color: #0f172a;
+    }
+    #loginScreen input:focus {
+      outline: none;
+      border-color: #2a5298;
+      box-shadow: 0 0 0 3px rgba(42, 82, 152, 0.15);
+      background: white;
+    }
+    #loginScreen input::placeholder { color: #94a3b8; font-weight: 400; }
+    .password-wrapper { position: relative; }
+    .password-wrapper input { padding-right: 48px; }
+    .toggle-password {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      font-size: 1.3rem;
+      cursor: pointer;
+      padding: 4px;
+      color: #94a3b8;
+      line-height: 1;
+      transition: 0.2s;
+    }
+    .toggle-password:hover { color: #2a5298; }
+    #loginScreen .forgot-link {
+      text-align: right;
+      margin-top: -8px;
+      margin-bottom: 20px;
+    }
+    #loginScreen .forgot-link a {
+      font-size: 0.8rem;
+      color: #64748b;
+      text-decoration: none;
+      transition: 0.2s;
+    }
+    #loginScreen .forgot-link a:hover {
+      color: #2a5298;
+      text-decoration: underline;
+    }
+    #loginScreen .login-btn {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.2s;
+      letter-spacing: 0.5px;
+      box-shadow: 0 4px 12px rgba(42, 82, 152, 0.25);
+    }
+    #loginScreen .login-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(42, 82, 152, 0.35);
+    }
+    #loginScreen .login-btn:active { transform: translateY(0); }
+    #loginError {
+      color: #b91c1c;
+      font-size: 0.85rem;
+      margin-top: 16px;
+      display: none;
+    }
+    #loginScreen .footer-notes {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid #eef2f6;
+      font-size: 0.75rem;
+      color: #94a3b8;
+    }
+    #loginScreen .footer-notes code {
+      background: #f1f5f9;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      color: #1e293b;
+    }
+
+    /* ===== APLICACIÓN PRINCIPAL ===== */
+    #appScreen { display: none; }
+
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: white;
+      padding: 12px 20px;
+      border-radius: 40px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .app-header .user-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.9rem;
+    }
+    .app-header .user-info .role-badge {
+      background: #2a5298;
+      color: white;
+      padding: 4px 14px;
+      border-radius: 30px;
+      font-weight: 600;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+    }
+    .app-header .logout-btn {
+      background: #e2e8f0;
+      color: #1e293b;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 40px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: 0.2s;
+    }
+    .app-header .logout-btn:hover {
+      background: #cbd5e1;
+      transform: scale(0.97);
+    }
+
+    .header {
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      color: white;
+      padding: 1.2rem 1.5rem;
+      border-radius: 28px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+    .header h1 { font-size:1.8rem; font-weight:600; display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+    .header p { opacity:0.9; margin-top:6px; font-size:0.9rem; }
+    .badge-consecuencias {
+      background: #e8edf4;
+      color: #1e3c72;
+      padding: 6px 14px;
+      border-radius: 40px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      display: inline-block;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .top-forms {
+      display:flex; flex-wrap:wrap; gap:20px; background:white; padding:16px 20px;
+      border-radius:28px; margin-bottom:20px; box-shadow:0 4px 12px rgba(0,0,0,0.05);
+      align-items:flex-end;
+    }
+    .register-group {
+      flex:3; display:flex; flex-wrap:wrap; gap:8px; align-items:center;
+    }
+    .register-group .form-group {
+      margin-bottom:0; flex:1; min-width:110px;
+    }
+    .register-group .form-group label {
+      font-size:0.7rem; margin-bottom:2px; display:block; color:#2c3e50;
+    }
+    .register-group .form-group input,
+    .register-group .form-group select {
+      padding:8px 12px; font-size:0.85rem; border-radius:14px;
+      border:1px solid #cbd5e1; width:100%; background:#fefefe;
+    }
+    .register-group .form-group input:focus,
+    .register-group .form-group select:focus {
+      outline:none;
+      border-color:#2a5298;
+      box-shadow:0 0 0 3px rgba(42,82,152,0.2);
+    }
+    .register-group button {
+      padding:8px 16px; font-size:0.85rem; white-space:nowrap; margin-top:6px;
+    }
+
+    .register-group input:disabled,
+    .register-group select:disabled {
+      background: #f1f5f9;
+      color: #475569;
+      cursor: not-allowed;
+      opacity: 0.8;
+    }
+    .register-group input:read-only {
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .search-group {
+      flex:1.5; display:flex; gap:8px; align-items:center; min-width:200px;
+    }
+    .search-group .form-group { flex:1; margin-bottom:0; }
+    .search-group .form-group label { font-size:0.7rem; margin-bottom:2px; display:block; color:#2c3e50; }
+    .search-group .form-group input { padding:8px 12px; font-size:0.85rem; border-radius:14px; border:1px solid #cbd5e1; width:100%; }
+    .search-group button { padding:8px 16px; font-size:0.85rem; white-space:nowrap; margin-top:6px; }
+
+    .example-nies {
+      background:#f1f5f9; padding:8px 14px; border-radius:30px;
+      font-size:0.8rem; margin-bottom:16px; display:inline-block;
+    }
+    .example-nies strong { color:#1e3c72; }
+
+    .dashboard {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+    .panel {
+      background: white;
+      border-radius: 28px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+      padding: 1.4rem 1.6rem;
+      transition: all 0.2s;
+    }
+    .panel-left {
+      flex: 0 0 calc(45% - 12px);
+      min-width: 280px;
+    }
+    .panel-right {
+      flex: 0 0 calc(55% - 12px);
+      min-width: 380px;
+    }
+    .panel-full {
+      flex: 1 1 100%;
+      margin-top: 8px;
+    }
+
+    h2 {
+      font-size:1.45rem; font-weight:600; border-left:5px solid #2a5298;
+      padding-left:14px; margin-bottom:1.2rem; color:#1e2a3e;
+    }
+    h3 { font-size:1.2rem; font-weight:600; margin:1rem 0 0.8rem 0; color:#1f3a5f; }
+
+    .form-group { margin-bottom:1rem; }
+    label { font-weight:500; display:block; margin-bottom:6px; color:#2c3e50; font-size:0.85rem; }
+    input, select, textarea {
+      width:100%; padding:10px 14px; border:1px solid #cbd5e1; border-radius:18px;
+      font-size:0.9rem; transition:0.2s; background:#fefefe;
+    }
+    input:focus, select:focus { outline:none; border-color:#2a5298; box-shadow:0 0 0 3px rgba(42,82,152,0.2); }
+
+    button {
+      background:#2a5298; color:white; border:none; padding:10px 18px;
+      border-radius:40px; font-weight:600; cursor:pointer; transition:0.2s;
+      font-size:0.85rem; display:inline-flex; align-items:center; gap:8px;
+    }
+    button:hover { background:#1e3a6b; transform:scale(0.97); }
+    button.secondary { background:#e2e8f0; color:#1e293b; }
+    button.secondary:hover { background:#cbd5e1; }
+    button.danger { background:#b91c1c; }
+    button.danger:hover { background:#991b1b; }
+    button.success { background:#2b6e3c; }
+    button.success:hover { background:#1f5430; }
+    button.share-btn { background: #059669; }
+    button.share-btn:hover { background: #047857; }
+    button:disabled { opacity:0.5; cursor:not-allowed; transform:none; }
+    button.filter-btn { 
+      background: #f1f5f9; 
+      color: #1e293b; 
+      padding: 6px 16px; 
+      font-size: 0.8rem;
+    }
+    button.filter-btn.active {
+      background: #2a5298;
+      color: white;
+    }
+    button.filter-btn:hover { background: #cbd5e1; }
+    button.filter-btn.active:hover { background: #1e3a6b; }
+
+    .filter-buttons {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .filter-buttons .btn-group {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      background: #f8fafc;
+      padding: 4px 8px;
+      border-radius: 40px;
+      border: 1px solid #e2e8f0;
+    }
+    .filter-buttons .btn-group span {
+      font-size: 0.7rem;
+      color: #64748b;
+      margin-right: 4px;
+      font-weight: 600;
+    }
+
+    /* ===== LISTA DE CÓDIGOS (ACORDEÓN) ===== */
+    .code-list {
+      max-height: 600px;
+      overflow-y: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 24px;
+      background: #fafcff;
+    }
+    .code-item {
+      border-bottom: 1px solid #eef2f6;
+    }
+    .code-item:last-child { border-bottom: none; }
+    .code-header {
+      padding: 12px 16px;
+      background: #f8fafc;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: 0.2s;
+      font-weight: 600;
+      color: #1e293b;
+      font-size: 0.95rem;
+    }
+    .code-header:hover { background: #e9edf2; }
+    .code-header .badge-count {
+      background: #2a5298;
+      color: white;
+      padding: 2px 12px;
+      border-radius: 30px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+    .code-header .arrow {
+      transition: 0.3s;
+      font-size: 0.8rem;
+      color: #94a3b8;
+    }
+    .code-header .arrow.open { transform: rotate(180deg); }
+    .code-students {
+      display: none;
+      background: white;
+      padding: 4px 0;
+    }
+    .code-students.open { display: block; }
+    .code-students .student-card {
+      padding: 8px 16px 8px 28px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      transition: 0.1s;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+    }
+    .code-students .student-card:last-child { border-bottom: none; }
+    .code-students .student-card.selected {
+      background: #e6f0ff;
+      border-left: 4px solid #2a5298;
+    }
+    .code-students .student-card:hover { background: #f1f5f9; }
+    .code-students .student-card .info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .code-students .student-card .info .name {
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+    .code-students .student-card .info .detail {
+      font-size: 0.7rem;
+      color: #475569;
+    }
+    .code-students .student-card .pts {
+      background: #f97316;
+      color: white;
+      border-radius: 30px;
+      padding: 2px 10px;
+      font-weight: bold;
+      font-size: 0.75rem;
+    }
+
+    /* ===== TRANSACTION TABLE ===== */
+    .transaction-table {
+      width:100%; border-collapse:collapse; font-size:0.8rem;
+    }
+    .transaction-table th, .transaction-table td {
+      padding:10px 6px; text-align:left; border-bottom:1px solid #e2e8f0;
+    }
+    .transaction-table th { background:#f1f5f9; font-weight:600; }
+    .badge-demerit { background:#fee2e2; color:#b91c1c; padding:2px 8px; border-radius:30px; font-weight:bold; }
+    .badge-redemption { background:#dcfce7; color:#15803d; padding:2px 8px; border-radius:30px; }
+    .delete-trx { background:none; border:none; font-size:1.2rem; cursor:pointer; color:#9ca3af; }
+    .delete-trx:hover { color:#b91c1c; }
+    .alert { background:#fef9e3; border-left:5px solid #fbbf24; padding:8px 12px; border-radius:16px; margin:12px 0; }
+
+    /* ===== NOTIFICACIÓN MEJORADA ===== */
+    .toast-notification {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: #f8fafc;
+      color: #1e293b;
+      padding: 18px 24px;
+      border-radius: 16px;
+      font-weight: 500;
+      font-size: 0.95rem;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+      z-index: 1000;
+      border-left: 6px solid #2a5298;
+      max-width: 420px;
+      animation: slideIn 0.4s ease-out forwards;
+      pointer-events: none;
+    }
+    .toast-notification .toast-title {
+      font-weight: 700;
+      color: #1e3c72;
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+    .toast-notification .toast-detail {
+      color: #334155;
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+    .toast-notification .toast-consequence {
+      background: #e6f0ff;
+      padding: 4px 12px;
+      border-radius: 30px;
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #1e3c72;
+    }
+    @keyframes slideIn {
+      0% { opacity: 0; transform: translateY(20px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeOut {
+      0% { opacity: 1; transform: translateY(0); }
+      70% { opacity: 1; }
+      100% { opacity: 0; transform: translateY(-10px); visibility: hidden; }
+    }
+
+    footer { margin-top:32px; text-align:center; font-size:0.75rem; color:#5b6e8c; }
+    hr { margin:16px 0; }
+    .flex-btns { display:flex; gap:12px; flex-wrap:wrap; }
+    .code-badge {
+      background:#2a5298; color:white; padding:0 12px; border-radius:30px;
+      font-weight:bold; font-size:0.8rem; display:inline-block;
+    }
+    .search-result-box {
+      background:#e6f0ff; border-radius:20px; padding:12px 16px; margin-top:8px;
+      display:none; border:1px solid #2a5298;
+    }
+    .search-result-box.show { display:block; }
+    .search-result-box .info-line {
+      display:flex; flex-wrap:wrap; gap:12px; font-size:0.9rem;
+    }
+    .search-result-box .info-line strong { min-width:100px; }
+
+    .hidden-for-teacher {
+      display: none;
+    }
+
+    /* ===== MODAL DE REPORTE ===== */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      z-index: 2000;
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-overlay.active {
+      display: flex;
+    }
+    .modal {
+      background: white;
+      border-radius: 28px;
+      padding: 30px;
+      max-width: 700px;
+      width: 90%;
+      max-height: 85vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    .modal h2 {
+      border-left: none;
+      padding-left: 0;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .modal .close-modal {
+      float: right;
+      background: none;
+      border: none;
+      font-size: 1.8rem;
+      cursor: pointer;
+      color: #94a3b8;
+      padding: 0 8px;
+    }
+    .modal .close-modal:hover { color: #1e293b; }
+    .modal .filter-row {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .modal .filter-row .form-group {
+      flex: 1;
+      min-width: 140px;
+      margin-bottom: 0;
+    }
+    .modal .filter-row .form-group label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: #475569;
+    }
+    .modal .filter-row button {
+      align-self: flex-end;
+    }
+    .modal .report-content {
+      margin-top: 20px;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 16px;
+    }
+    .modal .report-content .report-header {
+      margin-bottom: 16px;
+    }
+    .modal .report-content .report-header h3 {
+      margin: 4px 0;
+      font-size: 1rem;
+      color: #1e293b;
+    }
+    .modal .report-content .report-header p {
+      font-size: 0.85rem;
+      color: #475569;
+    }
+    .modal .report-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    .modal .report-content table th,
+    .modal .report-content table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+    }
+    .modal .report-content table th {
+      background: #f1f5f9;
+      font-weight: 600;
+    }
+    .modal .print-btn {
+      margin-top: 16px;
+      width: 100%;
+      justify-content: center;
+    }
+    .modal .share-btn {
+      margin-top: 8px;
+      width: 100%;
+      justify-content: center;
+    }
+    @media print {
+      .modal-overlay { position: static; background: white; }
+      .modal { box-shadow: none; padding: 20px; max-height: none; }
+      .modal .close-modal, .modal .filter-row, .modal .print-btn, .modal .share-btn { display: none; }
+      .modal .report-content { border-top: none; padding-top: 0; }
+      body * { visibility: hidden; }
+      .modal-overlay, .modal, .modal * { visibility: visible; }
+      .modal { position: absolute; top: 0; left: 0; width: 100%; }
+    }
+
+    .codes-scroll {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      max-height: 120px;
+      overflow-y: auto;
+      padding: 8px;
+      background: #f8fafc;
+      border-radius: 16px;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 12px;
+    }
+    .codes-scroll button {
+      padding: 4px 12px;
+      font-size: 0.7rem;
+      background: #e2e8f0;
+      color: #1e293b;
+      border-radius: 30px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.2s;
+      white-space: nowrap;
+    }
+    .codes-scroll button:hover { background: #cbd5e1; }
+    .codes-scroll button.active {
+      background: #2a5298;
+      color: white;
+    }
+
+    .my-demerit-badge {
+      background: #2a5298;
+      color: white;
+      padding: 2px 12px;
+      border-radius: 30px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      display: inline-block;
+      margin-left: 8px;
+    }
+
+    .consequence-tag {
+      background: #fef9e3;
+      padding: 2px 12px;
+      border-radius: 30px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #1e293b;
+    }
+    
+    .total-badge {
+      background: #2a5298;
+      color: white;
+      padding: 4px 16px;
+      border-radius: 30px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      display: inline-block;
+    }
+
+    .btn-group-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+    .btn-group-actions button {
+      flex: 1;
+      min-width: 120px;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- ===== PANTALLA DE LOGIN ===== -->
+  <div id="loginScreen">
+    <div class="logo">📋</div>
+    <h1>Bienvenido</h1>
+    <p class="subtitle">Ingresa tus credenciales para acceder al sistema</p>
+
+    <div class="form-group">
+      <label for="loginUser">Usuario</label>
+      <input type="text" id="loginUser" placeholder="Tu nombre completo" autocomplete="off">
+    </div>
+
+    <div class="form-group">
+      <label for="loginPassword">Contraseña</label>
+      <div class="password-wrapper">
+        <input type="password" id="loginPassword" placeholder="••••••••">
+        <button type="button" class="toggle-password" id="togglePassword" aria-label="Mostrar/ocultar contraseña">👁️</button>
+      </div>
+    </div>
+
+    <div class="forgot-link">
+      <a href="#">¿Olvidaste tu contraseña?</a>
+    </div>
+
+    <button class="login-btn" id="loginBtn">LOGIN</button>
+
+    <div id="loginError">❌ Usuario o contraseña incorrectos</div>
+
+    <div class="footer-notes">
+      <p><strong>Maestros:</strong> <code>maestro2024</code> · <strong>Directivos:</strong> <code>directivo2024</code></p>
+    </div>
+  </div>
+
+  <!-- ===== APLICACIÓN PRINCIPAL ===== -->
+  <div id="appScreen">
+
+    <!-- Barra superior -->
+    <div class="app-header">
+      <div class="user-info">
+        <span>👤 <strong id="displayName">Usuario</strong></span>
+        <span class="role-badge" id="displayRole">Maestro</span>
+      </div>
+      <button class="logout-btn" id="logoutBtn">🚪 Cerrar sesión</button>
+    </div>
+
+    <div class="header">
+      <h1>📋 Expediente de Cortesía y Disciplina</h1>
+      <p>Registro de deméritos + redenciones · Escala de consecuencias según acumulación</p>
+      <div style="margin-top:12px;">
+        <span class="badge-consecuencias">⚠️ 3 → Advertencia + reflexión | 6 → Aviso familia | 10 → Suspensión | +10 → Reunión dirección | 15 → No promovido</span>
+      </div>
+    </div>
+
+    <!-- Formularios superiores -->
+    <div class="top-forms">
+      <div class="register-group">
+        <div class="form-group">
+          <label>Apellidos (2)</label>
+          <input type="text" id="lastNameInput" placeholder="González Pérez">
+        </div>
+        <div class="form-group">
+          <label>Nombres (2)</label>
+          <input type="text" id="firstNameInput" placeholder="María José">
+        </div>
+        <div class="form-group">
+          <label>Código de sección</label>
+          <select id="sectionCodeSelect"></select>
+        </div>
+        <div class="form-group" style="min-width:100px;">
+          <label>NIE (7 dígitos)</label>
+          <input type="text" id="nieInput" placeholder="1234567" maxlength="7">
+        </div>
+        <button id="addStudentBtn" class="hidden-for-teacher">➕ Registrar</button>
+      </div>
+
+      <div class="search-group">
+        <div class="form-group">
+          <label>Buscar por NIE (7 dígitos)</label>
+          <input type="text" id="searchNie" placeholder="Ej: 1000001" maxlength="7">
+        </div>
+        <button id="searchBtn">🔍 Buscar</button>
+      </div>
+    </div>
+
+    <div class="example-nies">
+      🔍 <strong>NIE de ejemplo para buscar:</strong> 
+      <span id="exampleNie1">1000001</span>, 
+      <span id="exampleNie2">1000002</span>, 
+      <span id="exampleNie3">1000003</span>
+    </div>
+
+    <div id="searchResultBox" class="search-result-box">
+      <div class="info-line"><strong>👤 Alumno:</strong> <span id="searchName"></span></div>
+      <div class="info-line"><strong>📚 Código:</strong> <span id="searchCode" class="code-badge"></span></div>
+      <div class="info-line"><strong>🏷️ NIE:</strong> <span id="searchNieDisplay"></span></div>
+      <div class="info-line"><strong>⚖️ Deméritos:</strong> <span id="searchPoints"></span> · <span id="searchConsequence" class="consequence-tag"></span></div>
+    </div>
+
+    <div class="dashboard">
+      <!-- Panel izquierdo: lista de códigos (acordeón) -->
+      <div class="panel panel-left">
+        <h2>📂 Secciones</h2>
+        <div class="code-list" id="codeListContainer">
+          <!-- Renderizado dinámico -->
+        </div>
+      </div>
+
+      <!-- Panel derecho: gestión -->
+      <div class="panel panel-right">
+        <h2>⚙️ Gestionar alumno</h2>
+        <div id="selectedStudentInfo" style="background:#f8fafc; border-radius:20px; padding:12px; margin-bottom:18px;">
+          <span style="font-weight:bold;">👤 Ningún alumno seleccionado</span>
+        </div>
+
+        <!-- Agregar demérito -->
+        <div class="form-group">
+          <label>📌 Causa del demérito</label>
+          <select id="demeritCause">
+            <option value="No saludar al entrar o salir del aula.">🚪 No saludar al entrar o salir del aula.</option>
+            <option value="No decir 'por favor' al pedir algo.">🙏 No decir "por favor" al pedir algo.</option>
+            <option value="No decir 'gracias' al recibir un favor, material o atención.">✨ No decir "gracias" al recibir un favor.</option>
+            <option value="Usar un tono grosero o irrespetuoso hacia compañeros, docentes o personal.">🗣️ Tono grosero o irrespetuoso.</option>
+            <option value="Poner apodos o sobrenombres.">🏷️ Poner apodos o sobrenombres.</option>
+            <option value="No seguir las indicaciones generales de los maestros.">📢 No seguir indicaciones generales.</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>📅 Fecha</label>
+          <input type="date" id="demeritDate">
+        </div>
+        <button id="addDemeritBtn" style="width:100%; margin-bottom:16px;">➕ Agregar demérito (+1)</button>
+
+        <hr>
+
+        <!-- ===== SECCIÓN DE REDENCIÓN ===== -->
+        <h3>🔄 Redimir demérito</h3>
+        <div class="form-group">
+          <label>Motivo de redención</label>
+          <input type="text" id="redemptionReason" placeholder="Ej: reflexión escrita, trabajo comunitario">
+        </div>
+        <button id="redeemBtn" class="success" style="width:100%;" disabled>✅ Redimir 1 (-1)</button>
+
+        <!-- ===== SECCIÓN DE ELIMINACIÓN (solo directivos) ===== -->
+        <div class="director-section hidden-for-teacher">
+          <hr>
+          <div class="flex-btns">
+            <button id="deleteSelectedStudentBtn" class="danger" style="flex:1;" disabled>🗑️ Eliminar alumno</button>
+          </div>
+        </div>
+
+        <!-- ===== BOTÓN DE REPORTE (visible para todos) ===== -->
+        <hr>
+        <button id="reportBtn" class="secondary" style="width:100%;">📄 Imprimir reporte</button>
+      </div>
+    </div>
+
+    <!-- Expediente completo -->
+    <div class="panel panel-full">
+      <h2>📜 Expediente completo</h2>
+      <div id="transactionHistoryPanel">
+        <p style="color:gray;">Selecciona un alumno para ver su historial detallado.</p>
+      </div>
+    </div>
+
+    <!-- ===== PANEL DE ALUMNOS CON DEMÉRITOS ===== -->
+    <div class="panel panel-full" style="margin-top: 8px;">
+      <h2>⚠️ Alumnos con deméritos</h2>
+      
+      <!-- Filtros -->
+      <div class="filter-buttons">
+        <div class="btn-group">
+          <span>👥</span>
+          <button class="filter-btn active" data-filter="todos" id="filterTodos">Todos</button>
+          <button class="filter-btn" data-filter="hombres" id="filterHombres">Hombres</button>
+          <button class="filter-btn" data-filter="mujeres" id="filterMujeres">Mujeres</button>
+        </div>
+        <div class="btn-group">
+          <span>📚</span>
+          <button class="filter-btn" data-filter="codigos" id="filterCodigos">Códigos</button>
+        </div>
+        <button id="refreshDemeritListBtn" class="secondary" style="padding: 6px 16px;">🔄 Actualizar</button>
+        <span id="teacherFilterInfo" style="font-size:0.8rem; color:#64748b; margin-left:8px;"></span>
+      </div>
+
+      <!-- Scroll de códigos (se muestra al hacer clic en "Códigos") -->
+      <div id="codesScrollContainer" class="codes-scroll" style="display:none;"></div>
+
+      <!-- Contadores -->
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 12px;">
+        <div style="background: #f1f5f9; padding: 8px 16px; border-radius: 30px; font-size: 0.9rem;">
+          Total: <strong id="totalStudentsWithDemerits">0</strong> alumnos
+        </div>
+        <div style="background: #f1f5f9; padding: 8px 16px; border-radius: 30px; font-size: 0.9rem;">
+          Total deméritos: <strong id="totalDemeritsCount">0</strong>
+        </div>
+        <div style="background: #f1f5f9; padding: 8px 16px; border-radius: 30px; font-size: 0.9rem;" id="filterInfo">
+          Mostrando: <strong>Todos</strong>
+        </div>
+      </div>
+
+      <div id="demeritStudentsList" style="max-height: 400px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 16px; background: #fafcff;">
+        <p style="padding: 16px; color: gray; text-align: center;">Cargando lista de alumnos con deméritos...</p>
+      </div>
+    </div>
+
+    <footer>Sistema de registro | Cada infracción suma 1 demérito. Redención resta 1. Consecuencias automáticas según total.</footer>
+  </div>
+</div>
+
+<!-- ===== MODAL DE REPORTE ===== -->
+<div class="modal-overlay" id="reportModal">
+  <div class="modal">
+    <button class="close-modal" id="closeModal">&times;</button>
+    <h2>📄 Reporte de deméritos</h2>
+    <div class="filter-row">
+      <div class="form-group">
+        <label>Desde</label>
+        <input type="date" id="reportDateFrom">
+      </div>
+      <div class="form-group">
+        <label>Hasta</label>
+        <input type="date" id="reportDateTo">
+      </div>
+      <button id="generateReportBtn" class="secondary">Generar</button>
+    </div>
+    <div class="report-content" id="reportContent">
+      <p style="color:gray; text-align:center;">Selecciona un rango de fechas y haz clic en "Generar"</p>
+    </div>
+    <div class="btn-group-actions">
+      <button class="print-btn success" id="printReportBtn" style="display:none;">🖨️ Imprimir</button>
+      <button class="share-btn" id="shareReportBtn" style="display:none;">📧 Enviar por correo</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ============================================================
+  //  LOGIN Y ROLES
+  // ============================================================
+  const LOGIN_SCREEN = document.getElementById('loginScreen');
+  const APP_SCREEN = document.getElementById('appScreen');
+  const LOGIN_ERROR = document.getElementById('loginError');
+  const LOGIN_BTN = document.getElementById('loginBtn');
+  const LOGOUT_BTN = document.getElementById('logoutBtn');
+  const TOGGLE_PASSWORD = document.getElementById('togglePassword');
+  const PASSWORD_INPUT = document.getElementById('loginPassword');
+
+  TOGGLE_PASSWORD.addEventListener('click', () => {
+    const type = PASSWORD_INPUT.getAttribute('type') === 'password' ? 'text' : 'password';
+    PASSWORD_INPUT.setAttribute('type', type);
+    TOGGLE_PASSWORD.textContent = type === 'password' ? '👁️' : '🙈';
+  });
+
+  const TEACHER_PASSWORD = 'maestro2024';
+  const DIRECTOR_PASSWORD = 'directivo2024';
+
+  let currentUser = '';
+  let currentRole = '';
+  let currentFilter = 'todos';
+  let currentCodeFilter = null;
+
+  function showLogin() {
+    LOGIN_SCREEN.style.display = 'block';
+    APP_SCREEN.style.display = 'none';
+    document.getElementById('loginUser').value = '';
+    PASSWORD_INPUT.value = '';
+    LOGIN_ERROR.style.display = 'none';
+    PASSWORD_INPUT.setAttribute('type', 'password');
+    TOGGLE_PASSWORD.textContent = '👁️';
+  }
+
+  function doLogin() {
+    const user = document.getElementById('loginUser').value.trim();
+    const password = PASSWORD_INPUT.value.trim();
+    if (!user) {
+      LOGIN_ERROR.textContent = '❌ Ingresa tu nombre de usuario';
+      LOGIN_ERROR.style.display = 'block';
+      return;
+    }
+    if (password === TEACHER_PASSWORD) {
+      currentUser = user;
+      currentRole = 'teacher';
+      enterApp();
+    } else if (password === DIRECTOR_PASSWORD) {
+      currentUser = user;
+      currentRole = 'director';
+      enterApp();
+    } else {
+      LOGIN_ERROR.textContent = '❌ Contraseña incorrecta';
+      LOGIN_ERROR.style.display = 'block';
+    }
+  }
+
+  // ============================================================
+  //  FUNCIÓN PARA DETECTAR GÉNERO POR NOMBRE
+  // ============================================================
+  function getGenderFromName(name) {
+    const femaleNames = [
+      'María', 'Ana', 'Luisa', 'Carmen', 'Laura', 'Paula', 'Sofía', 'Valentina', 
+      'Isabella', 'Camila', 'Carolina', 'Daniela', 'Gabriela', 'Andrea', 'Natalia', 
+      'Elena', 'Alejandra', 'Patricia', 'Susana', 'Verónica', 'Cristina', 'Mónica', 
+      'Sandra', 'Lorena', 'Mercedes', 'Rosa', 'Claudia', 'Raquel', 'Silvia'
+    ];
+    
+    const parts = name.split(', ');
+    if (parts.length === 2) {
+      const firstName = parts[1].split(' ')[0];
+      if (femaleNames.includes(firstName)) {
+        return 'femenino';
+      }
+    }
+    return 'masculino';
+  }
+
+  function enterApp() {
+    LOGIN_SCREEN.style.display = 'none';
+    APP_SCREEN.style.display = 'block';
+    document.getElementById('displayName').textContent = currentUser;
+    document.getElementById('displayRole').textContent = (currentRole === 'teacher') ? 'Maestro' : 'Directivo';
+
+    if (currentRole === 'teacher') {
+      document.getElementById('teacherFilterInfo').textContent = `📌 Mostrando alumnos a los que has registrado deméritos (${currentUser})`;
+    } else {
+      document.getElementById('teacherFilterInfo').textContent = '';
+    }
+
+    const isTeacher = (currentRole === 'teacher');
+    const isDirector = (currentRole === 'director');
+
+    const lastNameInput = document.getElementById('lastNameInput');
+    const firstNameInput = document.getElementById('firstNameInput');
+    const sectionSelect = document.getElementById('sectionCodeSelect');
+    const nieInput = document.getElementById('nieInput');
+    const addStudentBtn = document.getElementById('addStudentBtn');
+    const directorSection = document.querySelector('.director-section');
+
+    if (isTeacher) {
+      lastNameInput.setAttribute('readonly', true);
+      firstNameInput.setAttribute('readonly', true);
+      sectionSelect.setAttribute('disabled', true);
+      nieInput.setAttribute('readonly', true);
+      addStudentBtn.classList.add('hidden-for-teacher');
+      directorSection.classList.add('hidden-for-teacher');
+    } else {
+      lastNameInput.removeAttribute('readonly');
+      firstNameInput.removeAttribute('readonly');
+      sectionSelect.removeAttribute('disabled');
+      nieInput.removeAttribute('readonly');
+      addStudentBtn.classList.remove('hidden-for-teacher');
+      directorSection.classList.remove('hidden-for-teacher');
+    }
+
+    loadFromLocalStorage();
+    if (students.length >= 3) {
+      document.getElementById('exampleNie1').textContent = students[0].nie;
+      document.getElementById('exampleNie2').textContent = students[1].nie;
+      document.getElementById('exampleNie3').textContent = students[2].nie;
+    }
+    const todayStr = new Date().toISOString().slice(0,10);
+    document.getElementById('demeritDate').value = todayStr;
+
+    if (!window._eventsSet) {
+      window._eventsSet = true;
+      document.getElementById('searchBtn').addEventListener('click', searchStudentByNie);
+      document.getElementById('searchNie').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') searchStudentByNie();
+      });
+      document.getElementById('addStudentBtn').addEventListener('click', () => {
+        if (currentRole !== 'director') return;
+        const lastName = document.getElementById('lastNameInput').value;
+        const firstName = document.getElementById('firstNameInput').value;
+        const sectionCode = document.getElementById('sectionCodeSelect').value;
+        const nie = document.getElementById('nieInput').value;
+        if (addNewStudent(lastName, firstName, sectionCode, nie)) {
+          document.getElementById('lastNameInput').value = '';
+          document.getElementById('firstNameInput').value = '';
+          document.getElementById('nieInput').value = '';
+        }
+      });
+      document.getElementById('addDemeritBtn').addEventListener('click', () => {
+        if (!currentSelectedStudentId) { showMessage('Primero selecciona un alumno', true); return; }
+        const cause = document.getElementById('demeritCause').value;
+        let date = document.getElementById('demeritDate').value;
+        if (!date) date = new Date().toISOString().slice(0,10);
+        addDemerit(currentSelectedStudentId, cause, date);
+      });
+      document.getElementById('redeemBtn').addEventListener('click', () => {
+        if (!currentSelectedStudentId) { showMessage('Selecciona un alumno', true); return; }
+        let reason = document.getElementById('redemptionReason').value;
+        let date = document.getElementById('demeritDate').value;
+        if (!date) date = new Date().toISOString().slice(0,10);
+        redeemDemerit(currentSelectedStudentId, reason, date);
+        document.getElementById('redemptionReason').value = '';
+      });
+      document.getElementById('deleteSelectedStudentBtn').addEventListener('click', () => {
+        if (!currentSelectedStudentId) { showMessage('Ningún alumno seleccionado', true); return; }
+        deleteStudent(currentSelectedStudentId);
+      });
+
+      // ===== REPORTE =====
+      const reportBtn = document.getElementById('reportBtn');
+      const modal = document.getElementById('reportModal');
+      const closeModal = document.getElementById('closeModal');
+      const generateBtn = document.getElementById('generateReportBtn');
+      const printBtn = document.getElementById('printReportBtn');
+      const shareBtn = document.getElementById('shareReportBtn');
+
+      reportBtn.addEventListener('click', () => {
+        if (!currentSelectedStudentId) {
+          showMessage('Primero selecciona un alumno', true);
+          return;
+        }
+        modal.classList.add('active');
+        document.getElementById('reportDateFrom').value = '';
+        document.getElementById('reportDateTo').value = '';
+        document.getElementById('reportContent').innerHTML = '<p style="color:gray; text-align:center;">Selecciona un rango de fechas y haz clic en "Generar"</p>';
+        printBtn.style.display = 'none';
+        shareBtn.style.display = 'none';
+      });
+
+      closeModal.addEventListener('click', () => {
+        modal.classList.remove('active');
+      });
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) modal.classList.remove('active');
+      });
+
+      generateBtn.addEventListener('click', function() {
+        generateReport();
+        // Mostrar botones después de generar
+        const printBtn2 = document.getElementById('printReportBtn');
+        const shareBtn2 = document.getElementById('shareReportBtn');
+        const content2 = document.getElementById('reportContent');
+        if (!content2.innerHTML.includes('No hay deméritos')) {
+          printBtn2.style.display = 'flex';
+          shareBtn2.style.display = 'flex';
+        }
+      });
+      
+      printBtn.addEventListener('click', () => {
+        window.print();
+      });
+
+      shareBtn.addEventListener('click', shareReport);
+
+      // ===== FILTROS =====
+      document.getElementById('filterTodos').addEventListener('click', function() {
+        setActiveFilter(this);
+        currentFilter = 'todos';
+        currentCodeFilter = null;
+        document.getElementById('filterInfo').innerHTML = 'Mostrando: <strong>Todos</strong>';
+        document.getElementById('codesScrollContainer').style.display = 'none';
+        renderDemeritStudentsList();
+      });
+
+      document.getElementById('filterHombres').addEventListener('click', function() {
+        setActiveFilter(this);
+        currentFilter = 'hombres';
+        currentCodeFilter = null;
+        document.getElementById('filterInfo').innerHTML = 'Mostrando: <strong>Hombres</strong>';
+        document.getElementById('codesScrollContainer').style.display = 'none';
+        renderDemeritStudentsList();
+      });
+
+      document.getElementById('filterMujeres').addEventListener('click', function() {
+        setActiveFilter(this);
+        currentFilter = 'mujeres';
+        currentCodeFilter = null;
+        document.getElementById('filterInfo').innerHTML = 'Mostrando: <strong>Mujeres</strong>';
+        document.getElementById('codesScrollContainer').style.display = 'none';
+        renderDemeritStudentsList();
+      });
+
+      document.getElementById('filterCodigos').addEventListener('click', function() {
+        setActiveFilter(this);
+        currentFilter = 'codigos';
+        currentCodeFilter = null;
+        document.getElementById('filterInfo').innerHTML = 'Mostrando: <strong>Códigos</strong>';
+        document.getElementById('codesScrollContainer').style.display = 'flex';
+        renderCodeButtons();
+        renderDemeritStudentsList();
+      });
+
+      document.getElementById('refreshDemeritListBtn').addEventListener('click', () => {
+        renderDemeritStudentsList();
+        showMessage('Lista actualizada');
+      });
+    }
+    recalcAndRender();
+  }
+
+  function setActiveFilter(button) {
+    document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+    button.classList.add('active');
+  }
+
+  function renderCodeButtons() {
+    const container = document.getElementById('codesScrollContainer');
+    if (!container) return;
+
+    const codesWithDemerits = new Set();
+    students.forEach(s => {
+      const total = getStudentTotalDemerits(s);
+      if (total > 0) {
+        if (currentRole === 'teacher') {
+          const hasMyDemerits = s.transactions.some(t => t.type === 'demerit' && t.teacherName === currentUser);
+          if (hasMyDemerits) {
+            codesWithDemerits.add(s.code);
+          }
+        } else {
+          codesWithDemerits.add(s.code);
+        }
+      }
+    });
+
+    const sortedCodes = SECTION_CODES.filter(code => codesWithDemerits.has(code));
+
+    if (sortedCodes.length === 0) {
+      container.innerHTML = '<span style="color:gray;font-size:0.8rem;padding:4px 8px;">No hay códigos con deméritos</span>';
+      return;
+    }
+
+    let html = '';
+    sortedCodes.forEach(code => {
+      const isActive = (currentCodeFilter === code);
+      html += `<button class="${isActive ? 'active' : ''}" data-code="${code}">${code}</button>`;
+    });
+
+    container.innerHTML = html;
+
+    container.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const code = this.getAttribute('data-code');
+        if (currentCodeFilter === code) {
+          currentCodeFilter = null;
+          this.classList.remove('active');
+          document.getElementById('filterInfo').innerHTML = 'Mostrando: <strong>Todos los códigos</strong>';
+        } else {
+          container.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+          this.classList.add('active');
+          currentCodeFilter = code;
+          document.getElementById('filterInfo').innerHTML = `Mostrando: <strong>Código ${code}</strong>`;
+        }
+        renderDemeritStudentsList();
+      });
+    });
+  }
+
+  function logout() {
+    showLogin();
+  }
+
+  LOGIN_BTN.addEventListener('click', doLogin);
+  PASSWORD_INPUT.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') doLogin();
+  });
+  LOGOUT_BTN.addEventListener('click', logout);
+
+  showLogin();
+
+  // ============================================================
+  //  CÓDIGOS DE SECCIÓN (EN ORDEN: 1° AÑO, 2° AÑO, 3° AÑO)
+  // ============================================================
+  const SECTION_CODES = [
+    // ===== 1° AÑO =====
+    "MA1A","MA1B","MA1C","MA1D","MA1E","MA1F","MA1G","MA1H","MA1I","MA1J","MA1K","MA1L","MA1M","MA1N","MA1O",
+    "DS1A","DS1B","DS1C","DS1D",
+    "ECA1A","ECA1B",
+    "MI1A","MI1B",
+    "SE1A","SE1B",
+    "ITSI1A",
+    // ===== 2° AÑO =====
+    "MA2A","MA2B","MA2C","MA2D","MA2E","MA2F","MA2G","MA2H","MA2I","MA2J",
+    "DS2A","DS2B",
+    "ECA2A","ECA2B",
+    "MI2A","MI2B",
+    "SE2A","SE2B",
+    "ITSI2A",
+    // ===== 3° AÑO =====
+    "MA3A","MA3B","MA3C","MA3D","MA3E","MA3F","MA3G","MA3H",
+    "DS3A","DS3B","DS3C",
+    "ECA3A","ECA3B",
+    "MI3A","MI3B",
+    "SE3A","SE3B",
+    "ITSI3A"
+  ];
+
+  const SPECIALTY_NAMES = {
+    'MA': 'Mecánica Automotriz',
+    'DS': 'Desarrollo de Software',
+    'ECA': 'Electrónica',
+    'MI': 'Mecánica Industrial',
+    'SE': 'Sistemas Eléctricos',
+    'ITSI': 'Infraestructura Tecnológica y Servicios Informáticos'
+  };
+  const SPECIALTY_ORDER = ['MA', 'DS', 'ECA', 'MI', 'SE', 'ITSI'];
+
+  // ============================================================
+  //  DATA MODEL
+  // ============================================================
+  let students = [];
+  let nextTransactionId = 100;
+  let currentSelectedStudentId = null;
+
+  // ============================================================
+  //  GENERACIÓN DE ALUMNOS (25 por sección)
+  // ============================================================
+  const APELLIDOS = [
+    "González","Rodríguez","López","Martínez","Pérez","Sánchez","Ramírez","Torres",
+    "Flores","Rivera","Morales","Ortiz","Cruz","Reyes","Gutiérrez","Mendoza",
+    "Hernández","García","Álvarez","Romero","Fernández","Castro","Núñez","Silva",
+    "Rojas","Ortega","Jiménez","Molina","Acosta","Campos","Soto","Chávez",
+    "Vásquez","Castillo","Mora","Paredes","Delgado","Quintero","Barrios"
+  ];
+  const NOMBRES_H = [
+    "Carlos","José","Luis","Jorge","Miguel","David","Daniel","Juan","Alejandro",
+    "Manuel","Francisco","Pedro","Rafael","Eduardo","Fernando","Sergio","Andrés",
+    "Martín","Javier","Diego","Cristian","Roberto","Ricardo","Gabriel","Emilio",
+    "Héctor","Omar","Raúl","Mario","Hugo"
+  ];
+  const NOMBRES_M = [
+    "María","Ana","Luisa","Carmen","Laura","Paula","Sofía","Valentina","Isabella",
+    "Camila","Carolina","Daniela","Gabriela","Andrea","Natalia","Elena","Alejandra",
+    "Patricia","Susana","Verónica","Cristina","Mónica","Sandra","Lorena","Mercedes",
+    "Rosa","Claudia","Raquel","Silvia"
+  ];
+
+  function getRandomElement(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+  function generateStudentForSection(sectionCode, id) {
+    const apellido1 = getRandomElement(APELLIDOS);
+    let apellido2 = getRandomElement(APELLIDOS);
+    while (apellido2 === apellido1) apellido2 = getRandomElement(APELLIDOS);
+    const isFemale = Math.random() < 0.5;
+    const nombre1 = isFemale ? getRandomElement(NOMBRES_M) : getRandomElement(NOMBRES_H);
+    let nombre2 = isFemale ? getRandomElement(NOMBRES_M) : getRandomElement(NOMBRES_H);
+    while (nombre2 === nombre1) nombre2 = isFemale ? getRandomElement(NOMBRES_M) : getRandomElement(NOMBRES_H);
+    const name = `${apellido1} ${apellido2}, ${nombre1} ${nombre2}`;
+    const specialtyCode = sectionCode.match(/^[A-Z]+/)[0];
+    const year = parseInt(sectionCode.match(/\d/)[0]);
+    const section = sectionCode.slice(-1);
+    const nie = String(1000000 + id).padStart(7, '0');
+    return {
+      id, name, code: sectionCode, specialtyCode,
+      specialtyName: SPECIALTY_NAMES[specialtyCode] || specialtyCode,
+      year, section, nie, transactions: []
+    };
+  }
+
+  function generateAllStudents() {
+    const totalStudents = [];
+    let idCounter = 1;
+    SECTION_CODES.forEach(sectionCode => {
+      for (let i = 0; i < 25; i++) {
+        totalStudents.push(generateStudentForSection(sectionCode, idCounter));
+        idCounter++;
+      }
+    });
+    return totalStudents;
+  }
+
+  // ============================================================
+  //  PERSISTENCIA
+  // ============================================================
+  function saveToLocalStorage() {
+    localStorage.setItem('demeritSystem', JSON.stringify({ students, nextTransactionId }));
+  }
+
+  function loadFromLocalStorage() {
+    const stored = localStorage.getItem('demeritSystem');
+    if (stored) {
+      try {
+        const parsed = JSON.parse(stored);
+        students = parsed.students || [];
+        nextTransactionId = parsed.nextTransactionId || 100;
+        students.forEach(s => { if (!s.transactions) s.transactions = []; });
+        if (students.length === 0) {
+          students = generateAllStudents();
+          saveToLocalStorage();
+        }
+      } catch(e) { console.warn(e); initDemoData(); }
+    } else {
+      initDemoData();
+    }
+    recalcAndRender();
+  }
+
+  function initDemoData() {
+    students = generateAllStudents();
+    nextTransactionId = 100;
+    saveToLocalStorage();
+  }
+
+  // ============================================================
+  //  FUNCIONES DE NEGOCIO
+  // ============================================================
+  function getStudentTotalDemerits(student) {
+    if (!student.transactions) return 0;
+    return student.transactions.reduce((sum, t) => sum + (t.points || 0), 0);
+  }
+
+  function getConsequenceMessage(total) {
+    if (total >= 15) return '🚫 NO PROMOVIDO DE GRADO';
+    if (total > 10) return '⚠️ Reunión con dirección + familia (última advertencia)';
+    if (total >= 10) return '⛔ Suspensión de privilegios escolares';
+    if (total >= 6) return '📢 Aviso a familia + tarea correctiva';
+    if (total >= 3) return '📝 Advertencia verbal + reflexión escrita';
+    return '✅ Sin consecuencias graves';
+  }
+
+  // ===== NOTIFICACIÓN MEJORADA =====
+  function showMessage(message, isError = false, special = false) {
+    const toast = document.createElement('div');
+    toast.className = 'toast-notification';
+    
+    if (special) {
+      const lines = message.split('\n');
+      const title = lines[0] || '⚠️ Atención';
+      const detail = lines.slice(1).join('<br>') || '';
+      const totalMatch = message.match(/\d+/);
+      const total = totalMatch ? parseInt(totalMatch[0]) : 0;
+      toast.innerHTML = `
+        <div class="toast-title">${title}</div>
+        <div class="toast-detail">${detail}</div>
+        <div class="toast-consequence">${getConsequenceMessage(total)}</div>
+      `;
+      toast.style.borderLeftColor = '#f97316';
+      toast.style.background = '#fffbeb';
+      toast.style.borderLeftWidth = '8px';
+    } else {
+      toast.textContent = message;
+      toast.style.backgroundColor = isError ? '#b91c1c' : '#1e293b';
+      toast.style.color = 'white';
+      toast.style.borderLeftColor = isError ? '#b91c1c' : '#2a5298';
+    }
+    
+    document.body.appendChild(toast);
+    setTimeout(() => { toast.remove(); }, 5000);
+  }
+
+  function checkMultipleOfThree(student, newTotal) {
+    if (newTotal > 0 && newTotal % 3 === 0) {
+      const consequence = getConsequenceMessage(newTotal);
+      const title = `⚠️ ¡ATENCIÓN! ${student.name}`;
+      const detail = `Ha alcanzado <strong>${newTotal} deméritos</strong>.`;
+      const msg = `${title}\n${detail}\nConsecuencia: ${consequence}`;
+      showMessage(msg, false, true);
+      return true;
+    }
+    return false;
+  }
+
+  function addDemerit(studentId, cause, date) {
+    const student = students.find(s => s.id === studentId);
+    if (!student) return false;
+    if (!date) date = new Date().toISOString().slice(0,10);
+    const oldTotal = getStudentTotalDemerits(student);
+    const newTransaction = {
+      id: nextTransactionId++,
+      type: 'demerit',
+      causeOrReason: cause,
+      date: date,
+      points: 1,
+      teacherName: currentUser
+    };
+    student.transactions.push(newTransaction);
+    const newTotal = oldTotal + 1;
+    saveToLocalStorage();
+    recalcAndRender();
+    showMessage(`⚠️ Demérito registrado. ${student.name} ahora tiene ${newTotal} demérito${newTotal !== 1 ? 's' : ''}.`);
+    checkMultipleOfThree(student, newTotal);
+    return true;
+  }
+
+  function redeemDemerit(studentId, reason, date) {
+    const student = students.find(s => s.id === studentId);
+    if (!student) { showMessage('Selecciona un alumno válido', true); return false; }
+    const currentPoints = getStudentTotalDemerits(student);
+    if (currentPoints <= 0) {
+      showMessage('Este alumno no tiene deméritos para redimir.', true);
+      return false;
+    }
+    if (!reason.trim()) reason = 'Redención voluntaria (actividad correctiva)';
+    if (!date) date = new Date().toISOString().slice(0,10);
+    const redemptionTrans = {
+      id: nextTransactionId++,
+      type: 'redemption',
+      causeOrReason: `Redención: ${reason}`,
+      date: date,
+      points: -1,
+      teacherName: currentUser
+    };
+    student.transactions.push(redemptionTrans);
+    const newTotal = currentPoints - 1;
+    saveToLocalStorage();
+    recalcAndRender();
+    showMessage(`✅ Redención aplicada. ${student.name} ahora tiene ${newTotal} demérito${newTotal !== 1 ? 's' : ''}.`);
+    return true;
+  }
+
+  function deleteStudent(studentId) {
+    if (currentRole !== 'director') {
+      showMessage('❌ No tienes permiso para eliminar alumnos', true);
+      return;
+    }
+    const student = students.find(s => s.id === studentId);
+    if (!student) return;
+    const total = getStudentTotalDemerits(student);
+    if (total > 0) {
+      showMessage(`❌ No se puede eliminar a ${student.name} porque tiene ${total} demérito${total !== 1 ? 's' : ''}.`, true);
+      return;
+    }
+    if (!confirm(`⚠️ Eliminarás a ${student.name} (0 deméritos). ¿Continuar?`)) return;
+    const idx = students.findIndex(s => s.id === studentId);
+    if (idx !== -1) {
+      students.splice(idx, 1);
+      if (currentSelectedStudentId === studentId) currentSelectedStudentId = null;
+      saveToLocalStorage();
+      recalcAndRender();
+      showMessage(`🗑️ Alumno ${student.name} eliminado.`);
+    }
+  }
+
+  function deleteTransaction(studentId, transactionId) {
+    if (currentRole !== 'director') {
+      showMessage('❌ No tienes permiso para eliminar registros', true);
+      return;
+    }
+    const student = students.find(s => s.id === studentId);
+    if (!student) return;
+    const index = student.transactions.findIndex(t => t.id === transactionId);
+    if (index !== -1) {
+      student.transactions.splice(index, 1);
+      saveToLocalStorage();
+      recalcAndRender();
+      const newTotal = getStudentTotalDemerits(student);
+      showMessage(`Registro eliminado. Total actual de ${student.name}: ${newTotal} demérito${newTotal !== 1 ? 's' : ''}.`);
+    }
+  }
+
+  function addNewStudent(lastName, firstName, sectionCode, nie) {
+    if (currentRole !== 'director') {
+      showMessage('❌ No tienes permiso para registrar alumnos', true);
+      return false;
+    }
+    if (!lastName.trim() || !firstName.trim() || !sectionCode || !nie.trim()) {
+      showMessage('Completa todos los campos', true);
+      return false;
+    }
+    if (!/^\d{7}$/.test(nie.trim())) {
+      showMessage('El NIE debe tener 7 dígitos', true);
+      return false;
+    }
+    if (students.some(s => s.nie === nie.trim())) {
+      showMessage('Ya existe un alumno con ese NIE', true);
+      return false;
+    }
+    if (!SECTION_CODES.includes(sectionCode)) {
+      showMessage('Código de sección no válido', true);
+      return false;
+    }
+    const fullName = `${lastName.trim()}, ${firstName.trim()}`;
+    const specialtyCode = sectionCode.match(/^[A-Z]+/)[0];
+    const year = parseInt(sectionCode.match(/\d/)[0]);
+    const section = sectionCode.slice(-1);
+    const newId = students.length > 0 ? Math.max(...students.map(s => s.id)) + 1 : 1;
+    const newStudent = {
+      id: newId, name: fullName, code: sectionCode, specialtyCode,
+      specialtyName: SPECIALTY_NAMES[specialtyCode] || specialtyCode,
+      year, section, nie: nie.trim(), transactions: []
+    };
+    students.push(newStudent);
+    saveToLocalStorage();
+    currentSelectedStudentId = newId;
+    recalcAndRender();
+    showMessage(`✅ Alumno registrado: ${fullName} (Código ${sectionCode}, NIE ${nie.trim()})`);
+    return true;
+  }
+
+  function findStudentByNie(nie) {
+    return students.find(s => s.nie === nie.trim());
+  }
+
+  // ============================================================
+  //  RENDER
+  // ============================================================
+  function renderCodeList() {
+    const container = document.getElementById('codeListContainer');
+    if (!container) return;
+
+    const codesMap = new Map();
+    students.forEach(student => {
+      if (!codesMap.has(student.code)) {
+        codesMap.set(student.code, []);
+      }
+      codesMap.get(student.code).push(student);
+    });
+
+    const sortedCodes = SECTION_CODES.filter(code => codesMap.has(code));
+
+    if (sortedCodes.length === 0) {
+      container.innerHTML = `<div style="padding:20px;text-align:center;color:gray;">📭 No hay secciones registradas.</div>`;
+      return;
+    }
+
+    let html = '';
+    sortedCodes.forEach(code => {
+      const studentsList = codesMap.get(code);
+      studentsList.sort((a, b) => a.name.localeCompare(b.name));
+      const count = studentsList.length;
+
+      html += `<div class="code-item">`;
+      html += `<div class="code-header" data-code="${code}">`;
+      html += `<span>📁 ${code}</span>`;
+      html += `<span class="badge-count">${count} alumnos</span>`;
+      html += `<span class="arrow">▼</span>`;
+      html += `</div>`;
+      html += `<div class="code-students" data-code="${code}">`;
+
+      studentsList.forEach(student => {
+        const total = getStudentTotalDemerits(student);
+        const isSelected = (currentSelectedStudentId === student.id);
+        html += `
+          <div class="student-card ${isSelected ? 'selected' : ''}" data-id="${student.id}">
+            <div class="info">
+              <span class="name">${escapeHtml(student.name)}</span>
+              <span class="detail">NIE: ${student.nie} · ${student.specialtyName}</span>
+            </div>
+            <span class="pts">${total} pts</span>
+          </div>
+        `;
+      });
+
+      html += `</div>`;
+      html += `</div>`;
+    });
+
+    container.innerHTML = html;
+
+    container.querySelectorAll('.code-header').forEach(header => {
+      header.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const code = header.dataset.code;
+        const studentsDiv = container.querySelector(`.code-students[data-code="${code}"]`);
+        const arrow = header.querySelector('.arrow');
+        if (studentsDiv) {
+          studentsDiv.classList.toggle('open');
+          if (arrow) arrow.classList.toggle('open');
+        }
+      });
+    });
+
+    container.querySelectorAll('.student-card').forEach(card => {
+      card.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const id = parseInt(card.dataset.id);
+        if (!isNaN(id)) {
+          currentSelectedStudentId = id;
+          recalcAndRender();
+          document.getElementById('searchNie').value = '';
+          document.getElementById('searchResultBox').classList.remove('show');
+        }
+      });
+    });
+  }
+
+  function renderSelectedStudentPanel() {
+    const infoDiv = document.getElementById('selectedStudentInfo');
+    const redeemBtn = document.getElementById('redeemBtn');
+    const deleteBtn = document.getElementById('deleteSelectedStudentBtn');
+
+    if (!currentSelectedStudentId) {
+      infoDiv.innerHTML = `<span style="font-weight:bold;">👤 Ningún alumno seleccionado</span><br><small>Haz clic en un alumno de la lista o búscalo por NIE.</small>`;
+      redeemBtn.disabled = true;
+      if (deleteBtn) deleteBtn.disabled = true;
+      return;
+    }
+    const student = students.find(s => s.id === currentSelectedStudentId);
+    if (!student) {
+      currentSelectedStudentId = null;
+      renderSelectedStudentPanel();
+      return;
+    }
+    const total = getStudentTotalDemerits(student);
+    
+    const totalText = total === 1 ? 'demérito' : 'deméritos';
+    
+    infoDiv.innerHTML = `
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; align-items:center;">
+        <div><strong>${escapeHtml(student.name)}</strong> · <span class="code-badge">${escapeHtml(student.code)}</span></div>
+        <div><span class="total-badge">📊 Total: ${total} ${totalText}</span></div>
+      </div>
+      <div style="margin-top:6px; font-size:0.85rem;">
+        ${escapeHtml(student.specialtyName)} · ${student.year}° año · Sección ${student.section} · NIE ${student.nie}
+      </div>
+      <div style="margin-top:8px; font-size:0.85rem; background:#eef2ff; padding:6px 12px; border-radius:40px;">
+        🧾 Consecuencia: ${getConsequenceMessage(total)}
+      </div>
+    `;
+
+    redeemBtn.disabled = (total === 0);
+
+    if (currentRole === 'director') {
+      if (deleteBtn) {
+        deleteBtn.disabled = (total > 0);
+        deleteBtn.title = (total > 0) ? 'No se puede eliminar porque tiene deméritos' : '';
+      }
+    } else {
+      if (deleteBtn) deleteBtn.disabled = true;
+    }
+  }
+
+  function renderTransactionHistory() {
+    const container = document.getElementById('transactionHistoryPanel');
+    if (!currentSelectedStudentId) {
+      container.innerHTML = `<p style="color:gray;">🔍 Selecciona un alumno para ver su expediente.</p>`;
+      return;
+    }
+    const student = students.find(s => s.id === currentSelectedStudentId);
+    if (!student) {
+      container.innerHTML = `<p>Estudiante no encontrado</p>`;
+      return;
+    }
+
+    let transactions = [...student.transactions].sort((a,b) => b.id - a.id);
+    if (currentRole === 'teacher') {
+      transactions = transactions.filter(t => t.teacherName === currentUser);
+    }
+
+    if (transactions.length === 0) {
+      container.innerHTML = `<div class="alert">✨ Este alumno no tiene registros ${currentRole === 'teacher' ? 'que hayas registrado' : ''}.</div>`;
+      return;
+    }
+
+    let html = `<table class="transaction-table">
+      <thead><tr><th>Fecha</th><th>Tipo</th><th>Causa / Motivo</th>`;
+    if (currentRole === 'director') {
+      html += `<th>Maestro</th>`;
+    }
+    html += `<th>Puntos</th><th></th></tr></thead>
+      <tbody>`;
+
+    transactions.forEach(trx => {
+      const tipoTexto = trx.type === 'demerit' ? '❌ Demérito' : '🔄 Redención';
+      const badgeClass = trx.type === 'demerit' ? 'badge-demerit' : 'badge-redemption';
+      const puntosTexto = trx.points > 0 ? `+${trx.points}` : `${trx.points}`;
+      const deleteBtnHtml = (currentRole === 'director') 
+        ? `<button class="delete-trx" data-transaction-id="${trx.id}" data-student-id="${student.id}" title="Eliminar registro">🗑️</button>`
+        : '';
+      html += `<tr>
+        <td>${trx.date || '—'}</td>
+        <td><span class="${badgeClass}">${tipoTexto}</span></td>
+        <td>${escapeHtml(trx.causeOrReason || '')}</td>`;
+      if (currentRole === 'director') {
+        html += `<td>${escapeHtml(trx.teacherName || 'Desconocido')}</td>`;
+      }
+      html += `<td style="font-weight:bold;">${puntosTexto}</td>
+        <td>${deleteBtnHtml}</td>
+      </tr>`;
+    });
+    html += `</tbody></table><small>📌 Los puntos negativos = redenciones. Total neto = suma de puntos.</small>`;
+    container.innerHTML = html;
+
+    if (currentRole === 'director') {
+      document.querySelectorAll('.delete-trx').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const transactionId = parseInt(btn.getAttribute('data-transaction-id'));
+          const studentId = parseInt(btn.getAttribute('data-student-id'));
+          if (confirm('Eliminar este registro del expediente. ¿Confirmar?')) {
+            deleteTransaction(studentId, transactionId);
+          }
+        });
+      });
+    }
+  }
+
+  // ============================================================
+  //  LISTA DE ALUMNOS CON DEMÉRITOS CON FILTROS
+  // ============================================================
+  function renderDemeritStudentsList() {
+    const container = document.getElementById('demeritStudentsList');
+    if (!container) return;
+
+    let studentsWithDemerits = students
+      .filter(s => getStudentTotalDemerits(s) > 0);
+
+    if (currentRole === 'teacher') {
+      studentsWithDemerits = studentsWithDemerits.filter(s => {
+        return s.transactions.some(t => t.type === 'demerit' && t.teacherName === currentUser);
+      });
+    }
+
+    if (currentFilter === 'hombres') {
+      studentsWithDemerits = studentsWithDemerits.filter(s => getGenderFromName(s.name) === 'masculino');
+    } else if (currentFilter === 'mujeres') {
+      studentsWithDemerits = studentsWithDemerits.filter(s => getGenderFromName(s.name) === 'femenino');
+    } else if (currentFilter === 'codigos' && currentCodeFilter) {
+      studentsWithDemerits = studentsWithDemerits.filter(s => s.code === currentCodeFilter);
+    }
+
+    studentsWithDemerits.sort((a, b) => getStudentTotalDemerits(b) - getStudentTotalDemerits(a));
+
+    const totalStudents = studentsWithDemerits.length;
+    const totalDemerits = studentsWithDemerits.reduce((sum, s) => sum + getStudentTotalDemerits(s), 0);
+
+    document.getElementById('totalStudentsWithDemerits').textContent = totalStudents;
+    document.getElementById('totalDemeritsCount').textContent = totalDemerits;
+
+    if (totalStudents === 0) {
+      const message = currentRole === 'teacher' 
+        ? '✅ No has registrado deméritos a ningún alumno.' 
+        : '✅ ¡Excelente! No hay alumnos con deméritos.';
+      container.innerHTML = `
+        <div style="padding: 20px; text-align: center; color: #22c55e;">
+          ${message}
+        </div>
+      `;
+      return;
+    }
+
+    let html = `<table class="transaction-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Alumno</th>
+          <th>Género</th>
+          <th>Código</th>
+          <th>NIE</th>
+          <th>Deméritos</th>
+          <th>Consecuencia</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+      <tbody>`;
+
+    studentsWithDemerits.forEach((student, index) => {
+      const total = getStudentTotalDemerits(student);
+      const consequence = getConsequenceMessage(total);
+      const isSelected = (currentSelectedStudentId === student.id);
+      const gender = getGenderFromName(student.name);
+      const genderEmoji = gender === 'femenino' ? '👩' : '👨';
+      
+      let bgColor = '';
+      if (total >= 15) bgColor = '#fee2e2';
+      else if (total >= 10) bgColor = '#fef3c7';
+      else if (total >= 6) bgColor = '#fef9e3';
+      else if (total >= 3) bgColor = '#f0f9ff';
+
+      let myDemerits = '';
+      if (currentRole === 'teacher') {
+        const myCount = student.transactions.filter(t => t.type === 'demerit' && t.teacherName === currentUser).length;
+        if (myCount > 0) {
+          myDemerits = `<span class="my-demerit-badge">📌 ${myCount} míos</span>`;
+        }
+      }
+
+      html += `
+        <tr style="${bgColor ? `background-color: ${bgColor};` : ''} ${isSelected ? 'border-left: 4px solid #2a5298;' : ''}">
+          <td>${index + 1}</td>
+          <td><strong>${escapeHtml(student.name)}</strong> ${myDemerits}</td>
+          <td>${genderEmoji} ${gender === 'femenino' ? 'Mujer' : 'Hombre'}</td>
+          <td><span class="code-badge">${escapeHtml(student.code)}</span></td>
+          <td>${student.nie}</td>
+          <td style="font-weight: bold; color: ${total >= 15 ? '#b91c1c' : total >= 10 ? '#d97706' : '#f97316'};">
+            ${total}
+          </td>
+          <td style="font-size: 0.8rem;">${consequence}</td>
+          <td>
+            <button class="select-student-btn secondary" data-id="${student.id}" style="padding: 4px 12px; font-size: 0.75rem;">
+              👁️ Ver
+            </button>
+          </td>
+        </tr>
+      `;
+    });
+
+    html += `</tbody></table>`;
+    container.innerHTML = html;
+
+    container.querySelectorAll('.select-student-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const id = parseInt(btn.getAttribute('data-id'));
+        if (!isNaN(id)) {
+          currentSelectedStudentId = id;
+          recalcAndRender();
+          document.querySelector('.panel-right').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+  }
+
+  function recalcAndRender() {
+    renderCodeList();
+    renderSelectedStudentPanel();
+    renderTransactionHistory();
+    renderDemeritStudentsList();
+  }
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/[&<>]/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;' }[m] || m));
+  }
+
+  // ============================================================
+  //  BÚSQUEDA POR NIE
+  // ============================================================
+  function searchStudentByNie() {
+    const nieInput = document.getElementById('searchNie').value.trim();
+    if (!nieInput) {
+      showMessage('Ingresa un NIE de 7 dígitos', true);
+      return;
+    }
+    const student = findStudentByNie(nieInput);
+    const resultBox = document.getElementById('searchResultBox');
+    if (!student) {
+      resultBox.classList.remove('show');
+      showMessage('No se encontró ningún alumno con ese NIE', true);
+      return;
+    }
+    document.getElementById('searchName').textContent = student.name;
+    document.getElementById('searchCode').textContent = student.code;
+    document.getElementById('searchNieDisplay').textContent = student.nie;
+    const total = getStudentTotalDemerits(student);
+    document.getElementById('searchPoints').textContent = total;
+    document.getElementById('searchConsequence').textContent = getConsequenceMessage(total);
+    resultBox.classList.add('show');
+
+    const nameParts = student.name.split(', ');
+    if (nameParts.length === 2) {
+      document.getElementById('lastNameInput').value = nameParts[0].trim();
+      document.getElementById('firstNameInput').value = nameParts[1].trim();
+    } else {
+      document.getElementById('lastNameInput').value = student.name;
+      document.getElementById('firstNameInput').value = '';
+    }
+    document.getElementById('sectionCodeSelect').value = student.code;
+    document.getElementById('nieInput').value = student.nie;
+
+    currentSelectedStudentId = student.id;
+    recalcAndRender();
+  }
+
+  // ============================================================
+  //  REPORTE (modal)
+  // ============================================================
+  function generateReport() {
+    const from = document.getElementById('reportDateFrom').value;
+    const to = document.getElementById('reportDateTo').value;
+    if (!from || !to) {
+      alert('Selecciona ambas fechas (desde y hasta).');
+      return;
+    }
+    const student = students.find(s => s.id === currentSelectedStudentId);
+    if (!student) {
+      alert('No hay alumno seleccionado.');
+      return;
+    }
+
+    let trans = [...student.transactions].filter(t => t.type === 'demerit');
+    if (currentRole === 'teacher') {
+      trans = trans.filter(t => t.teacherName === currentUser);
+    }
+    trans = trans.filter(t => t.date >= from && t.date <= to);
+    trans.sort((a,b) => a.date.localeCompare(b.date));
+
+    const content = document.getElementById('reportContent');
+    if (trans.length === 0) {
+      content.innerHTML = `<p style="color:gray; text-align:center;">No hay deméritos en este período.</p>`;
+      document.getElementById('printReportBtn').style.display = 'none';
+      document.getElementById('shareReportBtn').style.display = 'none';
+      return;
+    }
+
+    let html = `
+      <div class="report-header">
+        <h3>${escapeHtml(student.name)}</h3>
+        <p>NIE: ${student.nie} · Código: ${student.code} · ${student.specialtyName} · ${student.year}° año · Sección ${student.section}</p>
+        <p><strong>Período:</strong> ${from} al ${to}</p>
+      </div>
+      <table>
+        <thead><tr><th>Fecha</th><th>Causa</th>`;
+    if (currentRole === 'director') {
+      html += `<th>Maestro</th>`;
+    }
+    html += `<th>Puntos</th></tr></thead>
+      <tbody>`;
+    trans.forEach(t => {
+      html += `<tr><td>${t.date}</td><td>${escapeHtml(t.causeOrReason)}</td>`;
+      if (currentRole === 'director') {
+        html += `<td>${escapeHtml(t.teacherName || 'Desconocido')}</td>`;
+      }
+      html += `<td>+1</td></tr>`;
+    });
+    html += `</tbody></table>`;
+    html += `<p style="margin-top:12px; font-weight:bold;">Total de deméritos en el período: ${trans.length}</p>`;
+
+    content.innerHTML = html;
+    document.getElementById('printReportBtn').style.display = 'flex';
+    document.getElementById('shareReportBtn').style.display = 'flex';
+  }
+
+  // ============================================================
+  //  COMPARTIR REPORTE POR CORREO
+  // ============================================================
+  function shareReport() {
+    const content = document.getElementById('reportContent');
+    const text = content.innerText || content.textContent;
+    
+    // Obtener el nombre del alumno del reporte
+    const student = students.find(s => s.id === currentSelectedStudentId);
+    const studentName = student ? student.name : 'Alumno';
+    
+    // Construir el asunto y el cuerpo del correo
+    const subject = encodeURIComponent(`Reporte de deméritos - ${studentName}`);
+    const body = encodeURIComponent(text);
+    
+    // Abrir el cliente de correo predeterminado
+    window.location.href = `mailto:?subject=${subject}&body=${body}`;
+    
+    showMessage('📧 Abriendo cliente de correo...');
+  }
+
+  // ============================================================
+  //  INICIALIZAR SELECTOR
+  // ============================================================
+  function populateSectionSelect() {
+    const select = document.getElementById('sectionCodeSelect');
+    select.innerHTML = '';
+    SECTION_CODES.forEach(code => {
+      const option = document.createElement('option');
+      option.value = code;
+      option.textContent = code;
+      select.appendChild(option);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', populateSectionSelect);
+</script>
+</body>
+</html>
